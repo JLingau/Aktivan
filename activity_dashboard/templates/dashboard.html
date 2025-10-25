@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block title %}Live Sensor Data{% endblock %}
+
+{% block page_title %}
+    Dashboard
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card border-left-purple shadow">
+            <div class="card-header">CO₂ (ppm)</div>
+            <div class="card-body">
+                <canvas id="co2Chart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="card border-left-orange shadow">
+            <div class="card-header">Temperature (°C)</div>
+            <div class="card-body">
+                <canvas id="tempChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="card border-left-primary shadow">
+            <div class="card-header">Humidity (%)</div>
+            <div class="card-body">
+                <canvas id="humidityChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="card border-left-success shadow">
+            <div class="card-header">Particle (PM1.0 µg/m³)</div>
+            <div class="card-body">
+                <canvas id="pm1Chart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="card border-left-pink shadow">
+            <div class="card-header">Particle (PM2.5 µg/m³)</div>
+            <div class="card-body">
+                <canvas id="pm25Chart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="card border-left-danger shadow">
+            <div class="card-header">Particle (PM10.0 µg/m³)</div>
+            <div class="card-body">
+                <canvas id="pm10Chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{url_for('static', filename='js/chart.js')}}"></script>
+{% endblock %}
