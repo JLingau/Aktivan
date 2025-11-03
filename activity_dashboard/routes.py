@@ -29,18 +29,71 @@ def log_to_csv(data_dict) :
         except Exception as e : 
             print(f"Gagal menulis ke CSV : {e}")
 
+def create_features(df):
+    # Membuat copy dan sorting dari primary key dataset yaitu timestamp
+    df = df.copy()
+    df = df.sort_values(by='timestamp')
+
+    # Periode waktu atau banyaknya kolom
+    periods_1_min = 4
+    periods_5_min = 20
+    periods_10_min = 40
+    periods_15_min = 60
+    periods_30_min = 120
+    df['hour_of_day'] = df['timestamp'].dt.hour
+    df['day_of_week'] = df['timestamp'].dt.dayofweek
+    df['co2_lag_1min'] = df['co2_ppm'].shift(periods_1_min)
+    df['co2_lag_5min'] = df['co2_ppm'].shift(periods_5_min)
+    df['co2_lag_10min'] = df['co2_ppm'].shift(periods_10_min)
+    df['co2_lag_30min'] = df['co2_ppm'].shift(periods_30_min)
+    df['pm2_5_lag_5min'] = df['pm2_5_ug_m3'].shift(periods_5_min)
+    df['pm2_5_lag_10min'] = df['pm2_5_ug_m3'].shift(periods_10_min)
+    df['pm10_lag_5min'] = df['pm10_0_ug_m3'].shift(periods_5_min)
+    df['pm10_lag_10min'] = df['pm10_0_ug_m3'].shift(periods_10_min)
+    df['temp_lag_30min'] = df['temperature_c'].shift(periods_30_min)
+
+    # Selisih dari data yang paling berpengaruh, suhu dan kelembapan merupakan nilai sensor yang jarang bergerak di dalam ruangan
+    df['co2_delta_1min'] = df['co2_ppm'] - df['co2_lag_1min']
+    df['co2_delta_5min'] = df['co2_ppm'] - df['co2_lag_5min']
+    df['co2_delta_10min'] = df['co2_ppm'] - df['co2_lag_10min']
+    df['co2_delta_30min'] = df['co2_ppm'] - df['co2_lag_30min']
+    df['pm1_0_delta_5min'] = df['pm1_0_ug_m3'] - df['pm1_0_ug_m3'].shift(periods_5_min)
+    df['pm1_0_delta_10min'] = df['pm1_0_ug_m3'] - df['pm1_0_ug_m3'].shift(periods_10_min)
+    df['pm2_5_delta_5min'] = df['pm2_5_ug_m3'] - df['pm2_5_lag_5min']
+    df['pm2_5_delta_10min'] = df['pm2_5_ug_m3'] - df['pm2_5_lag_10min']
+    df['pm10_delta_5min'] = df['pm10_0_ug_m3'] - df['pm10_lag_5min']
+    df['pm10_delta_10min'] = df['pm10_0_ug_m3'] - df['pm10_lag_10min']
+    df['temp_delta_30min'] = df['temperature_c'] - df['temp_lag_30min']
+    df['humidity_delta_10min'] = df['humidity_percent'] - df['humidity_percent'].shift(periods_10_min)
+
+    # Volatilitas data tercermin dari nilai standar deviasi
+    df['pm1_0_std_10min'] = df['pm1_0_ug_m3'].rolling(window=periods_10_min).std()
+    df['pm2_5_std_10min'] = df['pm2_5_ug_m3'].rolling(window=periods_10_min).std()
+    df['pm10_std_10min'] = df['pm10_0_ug_m3'].rolling(window=periods_10_min).std()
+    df['pm1_0_std_15min'] = df['pm1_0_ug_m3'].rolling(window=periods_15_min).std()
+    df['pm2_5_std_15min'] = df['pm2_5_ug_m3'].rolling(window=periods_15_min).std()
+    df['pm10_std_15min'] = df['pm10_0_ug_m3'].rolling(window=periods_15_min).std()
+    df['co2_std_1min'] = df['co2_ppm'].rolling(window=periods_1_min).std()
+    df['co2_std_5min'] = df['co2_ppm'].rolling(window=periods_5_min).std()
+    df['co2_std_10min'] = df['co2_ppm'].rolling(window=periods_10_min).std()
+    df['co2_std_15min'] = df['co2_ppm'].rolling(window=periods_15_min).std()
+    
+    # Cleanup data yang NAN
+    df_features = df.dropna()
+    return df_features
+
 # Logic Controller
 @main_bp.route('/login', methods=['GET', 'POST'])
 def login() : 
     # Cek Session
     if current_user.is_authenticated : 
-        return redirect(url_for('main.dashboard'))
+        return redirect(url_for('main.home'))
     # Validasi form login
     if request.method == 'POST' : 
         user = User.query.filter_by(username = request.form['username']).first()
         if user and user.check_password(request.form['password']) : 
             login_user(user)
-            return redirect(url_for('main.dashboard'))
+            return redirect(url_for('main.home'))
         else : 
             flash('Username atau password tidak cocok !')
     return render_template('login.html')
@@ -52,6 +105,11 @@ def logout() :
     return redirect(url_for('main.login'))
 
 @main_bp.route('/')
+@main_bp.route('/home')
+@login_required
+def home() : 
+    return render_template('home.html')
+
 @main_bp.route('/dashboard')
 @login_required
 def dashboard():
@@ -67,7 +125,6 @@ def report() :
 def update_data() : 
     try:
         data_in = request.form
-        
         # Ambil data dari POST Request ESP32 dan konversi ke tipe data yang benar
         sensor_data = {
             'timestamp': data_in.get('timestamp'),
@@ -91,13 +148,19 @@ def update_data() :
     except Exception as e:
         print(f"Kesalahan saat menyimpan ke CSV: {e}")
 
-    features_full = pd.DataFrame([sensor_data])
-    feature_names_for_model = ['temperature_c', 'humidity_percent', 'co2_ppm']
+    df_engineered = pd.DataFrame() 
     try:
-        features_to_predict = features_full[feature_names_for_model]
-    except KeyError as e:
-        print(f"ERROR ! Fitur Menunjukkan  : {e}")
-        return jsonify({"status": "error", "message": "Mismatch Fitur !"}), 500
+        csv_file_path = current_app.config['CSV_FILE']
+        with current_app.config['DATA_LOCK']:
+            # Read last 200 rows for 30min lag (120 rows) + buffer
+            df_history = pd.read_csv(csv_file_path, parse_dates=['timestamp']).tail(200)
+
+        # 3. Lakukan feature engineering
+        if len(df_history) > 0:
+            df_engineered = create_features(df_history)
+        
+    except Exception as e:
+        print(f"Error saat feature engineering: {e}")
 
     # Load .pkl file model
     rf_model = current_app.config.get('RF_MODEL')
@@ -106,17 +169,37 @@ def update_data() :
     prediction_rf = "N/A"
     prediction_xgb = "N/A"
 
-    if rf_model:
-        try:
-            prediction_rf = int(rf_model.predict(features_to_predict)[0])
-        except Exception as e: 
-            print(f"Error prediksi RF: {e}")
-    
-    if xgb_model:
-        try:
-            prediction_xgb = int(xgb_model.predict(features_to_predict)[0])
-        except Exception as e: 
-            print(f"Error prediksi XGB: {e}")
+    if not df_engineered.empty:
+        # Ambil baris *terakhir* dari data yang sudah di-engineer
+        features_for_prediction = df_engineered.iloc[[-1]]
+
+        # --- RANDOM FOREST PREDICTION ---
+        if rf_model:
+            try:
+                rf_features = rf_model.feature_names_in_
+                # RF memprediksi label asli secara langsung
+                prediction_rf = int(rf_model.predict(features_for_prediction[rf_features])[0])
+            except Exception as e: 
+                print(f"Error prediksi RF: {e}")
+        
+        # --- XGBOOST PREDICTION (DIPERBARUI) ---
+        if xgb_model: # <-- Tidak perlu lagi memeriksa 'and encoder'
+            try:
+                xgb_features = xgb_model.feature_names_in_
+                
+                # XGB sekarang memprediksi label ASLI secara langsung
+                prediction_xgb = int(xgb_model.predict(features_for_prediction[xgb_features])[0]) 
+                
+                # Baris 'inverse_transform' TIDAK diperlukan lagi
+                # prediction_xgb = int(encoder.inverse_transform([pred_encoded_xgb])[0]) 
+
+            except Exception as e: 
+                print(f"Error prediksi XGB: {e}")
+
+    else:
+        print("Menunggu data history cukup untuk prediksi...")
+        prediction_rf = "Calculating..."
+        prediction_xgb = "Calculating..."
 
     # Tambahkan ke array untuk diakses di frontend
     sensor_data['prediction_rf'] = prediction_rf

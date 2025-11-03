@@ -23,29 +23,27 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
     try:
-        rf_path = os.path.join(project_root, 'random_forest_activity_model_kamar.pkl')
+        rf_path = os.path.join(project_root, 'random_forest_model.joblib') 
         app.config['RF_MODEL'] = joblib.load(rf_path)
         print("Random Forest Model Loaded !")
     except Exception as e:
         app.config['RF_MODEL'] = None
-        print(f"Error : {e}")
+        print(f"Error loading RF model: {e}")
 
     try:
-        xgb_path = os.path.join(project_root, 'xgboost_activity_model_kamar.json') 
-        xgb_model_instance = XGBClassifier()
-        xgb_model_instance.load_model(xgb_path)
-        app.config['XGB_MODEL'] = xgb_model_instance
+        xgb_path = os.path.join(project_root, 'xgboost_model.joblib')
+        app.config['XGB_MODEL'] = joblib.load(xgb_path)
         print("XGBoost Model Loaded !")
     except Exception as e:
         app.config['XGB_MODEL'] = None
-        print(f"Error : {e}")
+        print(f"Error loading XGB model: {e}")
 
     # Baca dan simpan 20 data terakhir untuk grafik sensor
     app.config['LATEST_DATA_HISTORY'] = deque(maxlen=20)
     app.config['DATA_LOCK'] = threading.Lock()
 
     # Nama file CSV utk disave
-    app.config['CSV_FILE'] = os.path.join(project_root, 'sensor_kamar.csv')
+    app.config['CSV_FILE'] = os.path.join(project_root, 'sensor_kantor.csv')
 
     # INIT App
     db.init_app(app)

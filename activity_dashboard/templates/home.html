@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block page_title %}
+    Home
+{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h2 class="text-dark">
+        PREDIKSI TINGKAT AKTIVITAS DALAM RUANGAN DENGAN SENSOR MENGGUNAKAN METODE XGBOOST DAN RANDOM FOREST DENGAN BASIS DATA PARTIKEL, SUHU, HUMIDITAS DAN KONSENTRASI KARBON DIOKSIDA
+    </h2>
+    <div class="mt-4 fs-2 text-dark fw-bold">
+        PENULIS : JEFFRY LINGAU
+    </div>
+    <div class="fs-2 text-dark fw-bold">
+        NIM : 535220126
+    </div>
+    <a href="{{ url_for('main.dashboard') }}" class="px-4 py-2 btn btn-primary mt-4">KE DASHBOARD</a>
+</div>
+{% endblock %}
