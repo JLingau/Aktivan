@@ -38,12 +38,28 @@ def create_app():
         app.config['XGB_MODEL'] = None
         print(f"Error loading XGB model: {e}")
 
+    try:
+        rf_4_path = os.path.join(project_root, 'random_forest_model_4scale.joblib') 
+        app.config['RF_MODEL_4_SCALE'] = joblib.load(rf_4_path)
+        print("Model RF (4-Skala) Berhasil Dimuat!")
+    except Exception as e:
+        app.config['RF_MODEL_4_SCALE'] = None
+        print(f"Error memuat model RF (4-Skala): {e}")
+
+    try:
+        xgb_4_path = os.path.join(project_root, 'xgboost_model_4scale.joblib')
+        app.config['XGB_MODEL_4_SCALE'] = joblib.load(xgb_4_path)
+        print("Model XGB (4-Skala) Berhasil Dimuat!")
+    except Exception as e:
+        app.config['XGB_MODEL_4_SCALE'] = None
+        print(f"Error memuat model XGB (4-Skala): {e}")
+
     # Baca dan simpan 20 data terakhir untuk grafik sensor
     app.config['LATEST_DATA_HISTORY'] = deque(maxlen=20)
     app.config['DATA_LOCK'] = threading.Lock()
 
     # Nama file CSV utk disave
-    app.config['CSV_FILE'] = os.path.join(project_root, 'sensor_kantor.csv')
+    app.config['CSV_FILE'] = os.path.join(project_root, 'sensor_kamar_16_nov_2025.csv')
 
     # INIT App
     db.init_app(app)

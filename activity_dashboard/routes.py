@@ -162,48 +162,61 @@ def update_data() :
     except Exception as e:
         print(f"Error saat feature engineering: {e}")
 
-    # Load .pkl file model
-    rf_model = current_app.config.get('RF_MODEL')
-    xgb_model = current_app.config.get('XGB_MODEL')
 
-    prediction_rf = "N/A"
-    prediction_xgb = "N/A"
+    rf_model_10 = current_app.config.get('RF_MODEL')
+    xgb_model_10 = current_app.config.get('XGB_MODEL')
+    rf_model_4 = current_app.config.get('RF_MODEL_4_SCALE')
+    xgb_model_4 = current_app.config.get('XGB_MODEL_4_SCALE')
+
+    prediction_rf_10 = "N/A"
+    prediction_xgb_10 = "N/A"
+    prediction_rf_4 = "N/A"
+    prediction_xgb_4 = "N/A"
 
     if not df_engineered.empty:
         # Ambil baris *terakhir* dari data yang sudah di-engineer
         features_for_prediction = df_engineered.iloc[[-1]]
 
-        # --- RANDOM FOREST PREDICTION ---
-        if rf_model:
+        if rf_model_10:
             try:
-                rf_features = rf_model.feature_names_in_
-                # RF memprediksi label asli secara langsung
-                prediction_rf = int(rf_model.predict(features_for_prediction[rf_features])[0])
+                rf_features = rf_model_10.feature_names_in_
+                prediction_rf_10 = int(rf_model_10.predict(features_for_prediction[rf_features])[0])
             except Exception as e: 
                 print(f"Error prediksi RF: {e}")
-        
-        # --- XGBOOST PREDICTION (DIPERBARUI) ---
-        if xgb_model: # <-- Tidak perlu lagi memeriksa 'and encoder'
-            try:
-                xgb_features = xgb_model.feature_names_in_
-                
-                # XGB sekarang memprediksi label ASLI secara langsung
-                prediction_xgb = int(xgb_model.predict(features_for_prediction[xgb_features])[0]) 
-                
-                # Baris 'inverse_transform' TIDAK diperlukan lagi
-                # prediction_xgb = int(encoder.inverse_transform([pred_encoded_xgb])[0]) 
 
+        if xgb_model_10:
+            try:
+                xgb_features = xgb_model_10.feature_names_in_
+                prediction_xgb_10 = int(xgb_model_10.predict(features_for_prediction[xgb_features])[0]) 
             except Exception as e: 
                 print(f"Error prediksi XGB: {e}")
 
+        if rf_model_4:
+            try:
+                rf_features = rf_model_4.feature_names_in_
+                prediction_rf_4 = int(rf_model_4.predict(features_for_prediction[rf_features])[0])
+            except Exception as e: 
+                print(f"Error prediksi RF (4-Skala): {e}")
+
+        if xgb_model_4:
+            try:
+                xgb_features = xgb_model_4.feature_names_in_
+                prediction_xgb_4 = int(xgb_model_4.predict(features_for_prediction[xgb_features])[0]) 
+            except Exception as e: 
+                print(f"Error prediksi XGB (4-Skala): {e}")
+
     else:
         print("Menunggu data history cukup untuk prediksi...")
-        prediction_rf = "Calculating..."
-        prediction_xgb = "Calculating..."
+        prediction_rf_10 = "Calculating..."
+        prediction_xgb_10 = "Calculating..."
+        prediction_rf_4 = "Calculating..."
+        prediction_xgb_4 = "Calculating..."
 
     # Tambahkan ke array untuk diakses di frontend
-    sensor_data['prediction_rf'] = prediction_rf
-    sensor_data['prediction_xgb'] = prediction_xgb
+    sensor_data['prediction_rf_10'] = prediction_rf_10
+    sensor_data['prediction_xgb_10'] = prediction_xgb_10
+    sensor_data['prediction_rf_4'] = prediction_rf_4
+    sensor_data['prediction_xgb_4'] = prediction_xgb_4
 
     try:
         current_app.config['LATEST_DATA_HISTORY'].append(sensor_data)
@@ -213,8 +226,10 @@ def update_data() :
     
     return jsonify({
         "status": "success", 
-        "prediction_rf": prediction_rf, 
-        "prediction_xgb": prediction_xgb
+        "prediction_rf": prediction_rf_10, 
+        "prediction_xgb": prediction_xgb_10,
+        "prediction_rf_4": prediction_rf_4, 
+        "prediction_xgb_4": prediction_xgb_4
     })
 
 @main_bp.route('/get_latest_data')

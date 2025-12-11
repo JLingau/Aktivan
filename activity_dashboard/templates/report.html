@@ -7,103 +7,180 @@
 {% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-5 mb-4">
-        <div class="card border-left-primary shadow text-center mt-5 mx-auto">
-            <div class="card-header fs-5">
-                Prediksi Random Forest
+<ul class="nav nav-tabs nav-fill mb-3" id="predictionTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="scale-10-tab" data-bs-toggle="tab" data-bs-target="#scale-10-content" type="button" role="tab" aria-controls="scale-10-content" aria-selected="true">
+            <h4 class="m-0">Prediksi 10-Skala</h4>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="scale-4-tab" data-bs-toggle="tab" data-bs-target="#scale-4-content" type="button" role="tab" aria-controls="scale-4-content" aria-selected="false">
+            <h4 class="m-0">Prediksi 4-Skala</h4>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="predictionTabContent">
+
+    <div class="tab-pane fade show active" id="scale-10-content" role="tabpanel" aria-labelledby="scale-10-tab">
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-5 mb-4">
+                <div class="card border-left-primary shadow text-center mt-3 mx-auto">
+                    <div class="card-header fs-5">
+                        Prediksi Random Forest (10-Skala)
+                    </div>
+                    <div class="card-body p-4">
+                        <h1 id="prediction-rf-10" class="display-1 fw-bold text-primary">...</h1>
+                        <p class="card-text fs-4">Prediksi Tingkat Aktivitas (0-10)</p>
+                    </div>
+                    <div class="card-footer text-muted">
+                        Terakhir diperbarui: <span id="last-updated-rf-10">...</span>
+                    </div>
+                </div>
             </div>
-            <div class="card-body p-4">
-                <h1 id="prediction-rf" class="display-1 fw-bold text-primary">...</h1>
-                <p class="card-text fs-4">Prediksi Tingkat Aktivitas (0-10)</p>
-            </div>
-            <div class="card-footer text-muted">
-                Terakhir diperbarui: <span id="last-updated-rf">...</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-5 mb-4">
-        <div class="card border-left-success shadow text-center mt-5 mx-auto">
-            <div class="card-header fs-5">
-                Prediksi XGBoost
-            </div>
-            <div class="card-body p-4">
-                <h1 id="prediction-xgb" class="display-1 fw-bold text-success">...</h1>
-                <p class="card-text fs-4">Prediksi Tingkat Aktivitas (0-10)</p>
-            </div>
-            <div class="card-footer text-muted">
-                Terakhir diperbarui: <span id="last-updated-xgb">...</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="row justify-content-center mt-4">
-    <div class="col-lg-10">
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Referensi Skala Aktivitas : </h6>
-            </div>
-            <div class="card-body">
-                <dl class="row">
-                    <dt class="col-sm-1">Skala 0</dt>
-                    <dd class="col-sm-11">Ruangan kosong tanpa adanya aktivitas sama sekali.</dd>
-
-                    <dt class="col-sm-1">Skala 1</dt>
-                    <dd class="col-sm-11">Ruangan dimana terdapat 1 orang yang sedang berbaring diam ataupun sedang tidur.</dd>
-
-                    <dt class="col-sm-1">Skala 2</dt>
-                    <dd class="col-sm-11">Ruangan dimana terdapat 1 orang melakukan aktivitas yang dominan minim pergerakan seperti meditasi, bermain hp dan membaca buku.</dd>
-
-                    <dt class="col-sm-1">Skala 3</dt>
-                    <dd class="col-sm-11">Ruangan dimana terdapat 1 orang melakukan aktivitas pekerjaan ringan seperti mengetik dan menulis.</dd>
-
-                    <dt class="col-sm-1">Skala 4</dt>
-                    <dd class="col-sm-11">Ruangan dimana 1 orang melakukan pergerakan di sekitar ruangan atau 2 orang duduk diam tanpa adanya interaksi.</dd>
-
-                    <dt class="col-sm-1">Skala 5</dt>
-                    <dd class="col-sm-11">Ruangan dimana 2 hingga 3 orang melakukan aktivitas pekerjaan ringan seperti mengetik dan menulis dengan interaksi minimal.</dd>
-
-                    <dt class="col-sm-1">Skala 6</dt>
-                    <dd class="col-sm-11">Ruangan dimana 2 hingga 3 orang melakukan aktivitas pekerjaan yang normal seperti diskusi ataupun bernyanyi ataupun 4 orang bekerja melakukan aktivitas pekerjaan ringan dengan interaksi minimal.</dd>
-
-                    <dt class="col-sm-1">Skala 7</dt>
-                    <dd class="col-sm-11">Ruangan dimana 3 hingga 4 orang melakukan aktivitas normal seperti berdiskusi, bernyanyi secara normal.</dd>
-
-                    <dt class="col-sm-1">Skala 8</dt>
-                    <dd class="col-sm-11">Ruangan dimana 4 hingga 5 orang melakukan aktivitas normal seperti berdiskusi, atapun 5 hingga 6 orang melakukan aktivitas ringan minim pergerakan seperti mendengarkan presentasi, dan bekerja secara diam.</dd>
-
-                    <dt class="col-sm-1">Skala 9</dt>
-                    <dd class="col-sm-11">Ruangan dimana 5 hingga 6 orang melakukan diskusi yang sangat aktif atau dengan pergerakan besar seperti sambil berdiri atau berjalan.</dd>
-
-                    <dt class="col-sm-1">Skala 10</dt>
-                    <dd class="col-sm-11">Ruangan dengan kapasitas melebihi 5 hingga 6 orang melakukan aktivitas berat seperti keseluruhan penghuni ruangan bergerak, tertawa maupun melakukan olahraga dan pergerakan besar.</dd>
-                </dl>
+            <div class="col-lg-5 mb-4">
+                <div class="card border-left-success shadow text-center mt-3 mx-auto">
+                    <div class="card-header fs-5">
+                        Prediksi XGBoost (10-Skala)
+                    </div>
+                    <div class="card-body p-4">
+                        <h1 id="prediction-xgb-10" class="display-1 fw-bold text-success">...</h1>
+                        <p class="card-text fs-4">Prediksi Tingkat Aktivitas (0-10)</p>
+                    </div>
+                    <div class="card-footer text-muted">
+                        Terakhir diperbarui: <span id="last-updated-xgb-10">...</span>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
 
-<script>
-    async function updateReport() {
-        try {
-            const response = await fetch("{{ url_for('main.get_latest_data') }}");
-            const dataHistory = await response.json();
-            if (dataHistory.length > 0) {
-                const latestData = dataHistory[dataHistory.length - 1];
-                document.getElementById('prediction-rf').innerText = latestData.prediction_rf;
-                document.getElementById('last-updated-rf').innerText = latestData.timestamp;
-                document.getElementById('prediction-xgb').innerText = latestData.prediction_xgb;
-                document.getElementById('last-updated-xgb').innerText = latestData.timestamp;
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-10">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Referensi Skala Aktivitas (10-Skala)</h6>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-1">Skala 0</dt>
+                            <dd class="col-sm-11">Ruangan kosong tanpa adanya aktivitas sama sekali.</dd>
+                            <dt class="col-sm-1">Skala 1</dt>
+                            <dd class="col-sm-11">Ruangan dimana terdapat 1 orang yang sedang berbaring diam ataupun sedang tidur.</dd>
+                            <dt class="col-sm-1">Skala 2</dt>
+                            <dd class="col-sm-11">Ruangan dimana terdapat 1 orang melakukan aktivitas yang dominan minim pergerakan.</dd>
+                            <dt class="col-sm-1">Skala 3</dt>
+                            <dd class="col-sm-11">Ruangan dimana terdapat 1 orang melakukan aktivitas pekerjaan ringan.</dd>
+                            <dt class="col-sm-1">Skala 4</dt>
+                            <dd class="col-sm-11">Ruangan dimana 1 orang melakukan pergerakan di sekitar ruangan.</dd>
+                            <dt class="col-sm-1">Skala 5</dt>
+                            <dd class="col-sm-11">Ruangan dimana 2 hingga 3 orang melakukan aktivitas pekerjaan ringan.</dd>
+                            <dt class="col-sm-1">Skala 6</dt>
+                            <dd class="col-sm-11">Ruangan dimana 2 hingga 3 orang melakukan aktivitas pekerjaan yang normal.</dd>
+                            <dt class="col-sm-1">Skala 7</dt>
+                            <dd class="col-sm-11">Ruangan dimana 3 hingga 4 orang melakukan aktivitas normal.</dd>
+                            <dt class="col-sm-1">Skala 8</dt>
+                            <dd class="col-sm-11">Ruangan dimana 4 hingga 5 orang melakukan aktivitas normal.</dd>
+                            <dt class="col-sm-1">Skala 9</dt>
+                            <dd class="col-sm-11">Ruangan dimana 5 hingga 6 orang melakukan diskusi yang sangat aktif.</dd>
+                            <dt class="col-sm-1">Skala 10</dt>
+                            <dd class="col-sm-11">Ruangan dengan kapasitas melebihi 5 hingga 6 orang melakukan aktivitas berat.</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <div class="tab-pane fade" id="scale-4-content" role="tabpanel" aria-labelledby="scale-4-tab">
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-5 mb-4">
+                <div class="card border-left-info shadow text-center mt-3 mx-auto">
+                    <div class="card-header fs-5">
+                        Prediksi Random Forest (4-Skala)
+                    </div>
+                    <div class="card-body p-4">
+                        <h1 id="prediction-rf-4" class="display-1 fw-bold text-info">...</h1>
+                        <p class="card-text fs-4">Prediksi Tingkat Aktivitas (0-3)</p>
+                    </div>
+                    <div class="card-footer text-muted">
+                        Terakhir diperbarui: <span id="last-updated-rf-4">...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 mb-4">
+                <div class="card border-left-warning shadow text-center mt-3 mx-auto">
+                    <div class="card-header fs-5">
+                        Prediksi XGBoost (4-Skala)
+                    </div>
+                    <div class="card-body p-4">
+                        <h1 id="prediction-xgb-4" class="display-1 fw-bold text-warning">...</h1>
+                        <p class="card-text fs-4">Prediksi Tingkat Aktivitas (0-3)</p>
+                    </div>
+                    <div class="card-footer text-muted">
+                        Terakhir diperbarui: <span id="last-updated-xgb-4">...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-10">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-info">Referensi Skala Aktivitas (4-Skala)</h6>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-2">Skala 0 (No Activity)</dt>
+                            <dd class="col-sm-10">Ruangan kosong tanpa aktivitas.</dd>
+
+                            <dt class="col-sm-2">Skala 1 (Light Activity)</dt>
+                            <dd class="col-sm-10">Aktivitas minimal atau ringan, biasanya oleh 1-3 orang.</dd>
+
+                            <dt class="col-sm-2">Skala 2 (Normal Activity)</dt>
+                            <dd class="col-sm-10">Aktivitas normal, pekerjaan, atau diskusi oleh grup kecil.</dd>
+
+                            <dt class="col-sm-2">Skala 3 (Heavy Activity)</dt>
+                            <dd class="col-sm-10">Aktivitas berat, diskusi aktif, atau pergerakan besar oleh banyak orang.</dd>
+                        </dl>
+                        <p class="text-muted small">
+                            (Catatan: Pembagian referensi 4-skala di atas adalah berdasarkan pemetaan optimal yang Anda setujui sebelumnya)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> </div> 
+    <script>
+        async function updateReport() {
+            try {
+                const response = await fetch("{{ url_for('main.get_latest_data') }}");
+                const dataHistory = await response.json();
+                
+                if (dataHistory.length > 0) {
+                    const latestData = dataHistory[dataHistory.length - 1];
+                    
+                    document.getElementById('prediction-rf-10').innerText = latestData.prediction_rf_10;
+                    document.getElementById('last-updated-rf-10').innerText = latestData.timestamp;
+                    document.getElementById('prediction-xgb-10').innerText = latestData.prediction_xgb_10;
+                    document.getElementById('last-updated-xgb-10').innerText = latestData.timestamp;
+    
+                    document.getElementById('prediction-rf-4').innerText = latestData.prediction_rf_4;
+                    document.getElementById('last-updated-rf-4').innerText = latestData.timestamp;
+                    document.getElementById('prediction-xgb-4').innerText = latestData.prediction_xgb_4;
+                    document.getElementById('last-updated-xgb-4').innerText = latestData.timestamp;
+                }
+    
+            } catch (error) {
+                console.error("Error fetching report data:", error);
+                document.getElementById('prediction-rf-10').innerText = 'Error';
+                document.getElementById('prediction-xgb-10').innerText = 'Error';
+                document.getElementById('prediction-rf-4').innerText = 'Error';
+                document.getElementById('prediction-xgb-4').innerText = 'Error';
             }
-
-        } catch (error) {
-            console.error("Error fetching report data:", error);
-            document.getElementById('prediction-rf').innerText = 'Error';
-            document.getElementById('prediction-xgb').innerText = 'Error';
         }
-    }
-    setInterval(updateReport, 15000);
-    document.addEventListener('DOMContentLoaded', updateReport);
-</script>
+    
+        setInterval(updateReport, 15000); 
+        document.addEventListener('DOMContentLoaded', updateReport); 
+    </script>
 {% endblock %}
